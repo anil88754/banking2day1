@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banking2Day — Unified Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0B3B60;--navy-d:#082B47;--blue:#2F7AE0;--teal:#0E7C66;--teal-d:#0A6450;--ink:#17223B;--muted:#5E6E7C;--line:#DCE5EC;--surface:#EEF2F6;--mint:#E7F5F3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--surface)}
+  h1,h2,h3,.mn{font-family:'Manrope',sans-serif}
+  button{font-family:'DM Sans',sans-serif;cursor:pointer}
+  input,select,textarea{font-family:'DM Sans',sans-serif;font-size:14px}
+  .hidden{display:none!important}
+  #login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(150deg,#0B3B60,#082B47);padding:40px 20px}
+  .card{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.28);padding:34px;width:100%;max-width:410px}
+  .lbl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px;margin-top:14px}
+  .in{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
+  .in:focus{border-color:var(--teal)}
+  .btn{background:var(--teal);color:#fff;border:none;font-family:'Manrope';font-weight:700;font-size:15px;padding:13px 18px;border-radius:10px}
+  .btn:hover{filter:brightness(1.05)}
+  .btn-sm{font-size:13px;padding:8px 14px;border-radius:9px}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .err{background:#FDECEC;color:#C0392B;font-size:13px;font-weight:600;padding:10px 13px;border-radius:9px;margin-top:14px}
+  #shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+  aside{background:var(--navy-d);color:#9FBDD2;display:flex;flex-direction:column;padding:18px 14px}
+  .portal{display:flex;background:rgba(255,255,255,.08);border-radius:11px;padding:4px;margin:6px 2px 16px}
+  .portal button{flex:1;border:none;background:none;color:#9FBDD2;font-weight:700;font-size:12.5px;padding:9px 6px;border-radius:8px}
+  .portal button.on{background:#fff;color:var(--navy)}
+  .ptitle{font-size:11px;font-weight:700;letter-spacing:1px;color:#5E7689;margin:4px 10px 8px}
+  nav{display:flex;flex-direction:column;gap:3px}
+  .nav{display:flex;align-items:center;gap:10px;border:none;background:none;color:#9FBDD2;font-weight:600;font-size:14px;padding:10px 12px;border-radius:9px;text-align:left}
+  .nav:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav.active{background:var(--teal);color:#fff}
+  .nav.app.active{background:var(--blue)}
+  main{padding:24px;overflow:auto}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .eyebrow{color:var(--teal-d);font-weight:700;font-size:12px;letter-spacing:1.2px}
+  .eyebrow.app{color:var(--blue)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--surface);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:11px 14px;font-weight:700}
+  td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}
+  .pill{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;border:none;cursor:pointer}
+  .muted{color:var(--muted)}
+  .banner{background:#EAF1FC;color:#1F5FBF;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:9px;margin-bottom:14px}
+  .toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:12px 18px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:.2s}
+  .toast.show{opacity:1;transform:none}
+  .modal-bg{position:fixed;inset:0;background:rgba(11,30,50,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:540px;max-height:90vh;overflow:auto}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="mn" style="color:#fff;font-weight:800;font-size:22px">Banking2Day</div>
+  <div class="card">
+    <div class="eyebrow">UNIFIED ADMIN</div>
+    <h1 style="font-size:24px;color:var(--navy);margin-top:6px">Sign in</h1>
+    <p class="muted" style="font-size:14px;margin-top:8px;line-height:1.5">One login for both <b>banking2day.com</b> (Web) and <b>m.banking2day.com</b> (App).</p>
+    <label class="lbl">Username<input id="username" class="in" autocomplete="username"></label>
+    <label class="lbl">Password<input id="password" class="in" type="password" autocomplete="current-password"></label>
+    <div id="loginErr" class="err hidden"></div>
+    <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Sign in securely</button>
+    <p class="muted" style="font-size:12px;margin-top:14px">Demo: any username/password works until the Django backend URL is set in <code>b2d-cms.js</code>.</p>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div id="shell" class="hidden">
+  <aside>
+    <div class="mn" style="background:#fff;border-radius:9px;padding:8px 12px;align-self:flex-start;font-weight:800;color:var(--navy);font-size:17px">Banking2Day</div>
+    <div class="portal">
+      <button id="pweb" class="on" onclick="setPortal('web')">🖥 Web Admin</button>
+      <button id="papp" onclick="setPortal('app')">📱 App Admin</button>
+    </div>
+    <div id="portalLabel" class="ptitle">BANKING2DAY.COM</div>
+    <nav id="nav"></nav>
+    <div style="margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">
+      <div id="who" class="muted" style="font-size:12px;padding:0 12px 8px"></div>
+      <button class="nav" onclick="doLogout()">Log out</button>
+    </div>
+  </aside>
+  <main><div id="view"></div></main>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="modalHost"></div>
+
+<script src="b2d-cms.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let PORTAL = "web", SEC = "products";
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+
+// Sections per portal
+const WEB_SECTIONS = [
+  ["products","Products"],["articles","Articles"],["promotions","Promotions"],
+  ["leads","Leads"],["subscribers","Subscribers"],["creditchecks","Credit sign-ups"],
+  ["calculators","Calculator defaults"],["settings","Site settings"],
+];
+const APP_SECTIONS = [
+  ["appoffers","Pre-approved offers"],["appoptions","Loan & card options"],
+  ["appfeed","Feed posts"],["leads","App applications"],["appsettings","App settings"],
+];
+
+/* ---------- AUTH ---------- */
+async function doLogin(){
+  $("loginErr").classList.add("hidden");
+  try{
+    if (window.B2D && B2D.configured) { await B2D.login($("username").value.trim(), $("password").value); }
+    enterApp($("username").value.trim() || "admin");
+  }catch(e){ $("loginErr").textContent = e.message || "Sign in failed."; $("loginErr").classList.remove("hidden"); }
+}
+async function doLogout(){ if(window.B2D&&B2D.logout){try{await B2D.logout();}catch(_){}} location.reload(); }
+function enterApp(name){ $("login").classList.add("hidden"); $("shell").classList.remove("hidden"); $("who").textContent=name+" · admin"; setPortal("web"); }
+
+/* ---------- PORTAL + NAV ---------- */
+function setPortal(p){
+  PORTAL=p;
+  $("pweb").classList.toggle("on",p==="web"); $("papp").classList.toggle("on",p==="app");
+  $("portalLabel").textContent = p==="web" ? "BANKING2DAY.COM" : "M.BANKING2DAY.COM";
+  const list = p==="web"?WEB_SECTIONS:APP_SECTIONS;
+  $("nav").innerHTML = list.map(([k,l])=>`<button class="nav ${p==='app'?'app':''}" data-sec="${k}" onclick="go('${k}')">${l}</button>`).join("");
+  go(list[0][0]);
+}
+function go(sec){
+  SEC=sec;
+  document.querySelectorAll(".nav[data-sec]").forEach(b=>b.classList.toggle("active",b.dataset.sec===sec));
+  const map={products:renderProducts,articles:renderArticles,promotions:renderPromotions,leads:renderLeads,
+    subscribers:renderSubscribers,creditchecks:renderCreditChecks,calculators:renderCalculators,settings:renderSettings,
+    appoffers:renderAppOffers,appoptions:renderAppOptions,appfeed:renderAppFeed,appsettings:renderAppSettings};
+  (map[sec]||(()=>{}))();
+}
+function header(eyebrow,title,action=""){const cls=PORTAL==='app'?'eyebrow app':'eyebrow';return `<div class="top"><div><div class="${cls}">${eyebrow}</div><h1 style="font-size:25px;color:var(--navy);margin-top:5px">${title}</h1></div><div>${action}</div></div>`;}
+
+/* ---------- shared data helpers (demo fallback) ---------- */
+const DEMO = {
+  products:[
+    {id:1,category:"personal_loan",initials:"LP1",provider:"Loan Provider 01",highlight:"Quick digital process",rate_label:"10.49% p.a.",status:"Live",platform:"both"},
+    {id:2,category:"personal_loan",initials:"LP2",provider:"Loan Provider 02",highlight:"Flexible repayment",rate_label:"10.80% p.a.",status:"Live",platform:"both"},
+    {id:5,category:"credit_card",initials:"CI1",provider:"Card Issuer 01",highlight:"Popular cashback card",rate_label:"Up to 5%",status:"Live",platform:"both"},
+    {id:6,category:"home_loan",initials:"HF1",provider:"Home Finance 01",highlight:"Wide branch network",rate_label:"8.35% p.a.",status:"Live",platform:"web"},
+  ],
+  articles:[
+    {id:1,title:"How much home loan EMI can you afford?",category:"Home Loans",status:"Published",views:"18.4K",platform:"both"},
+    {id:4,title:"Short tenure or long: what should you choose?",category:"PERSONAL LOAN",status:"Published",views:"2.1K",platform:"app"},
+  ],
+  promotions:[
+    {id:1,title:"Plan your EMI before you decide",category:"Loan planning",enabled:true,platform:"web"},
+    {id:9,title:"₹5,00,000 pre-approved · 1.5%/mo",category:"Personal loan",enabled:true,platform:"app"},
+    {id:10,title:"5X rewards · Intent Rewards Card",category:"Credit card",enabled:true,platform:"app"},
+  ],
+  leads:[{id:1,ref:"B2D-1048",name:"Rohit Sharma",product:"Personal Loan",amount:"₹8,00,000",city:"Pune",status:"New"}],
+  subscribers:[{id:1,email:"user@example.com",source:"footer",status:"Subscribed",created_at:new Date().toISOString()}],
+  creditchecks:[{id:1,name:"Neha Iyer",phone:"98xxxxxx21",email:"neha@example.com",status:"New",created_at:new Date().toISOString()}],
+  settings:[{key:"enable_whatsapp_widget",label:"WhatsApp support widget",description:"Floating chat launcher",enabled:true}],
+  appsettings:[
+    {key:"app_whatsapp_apply",label:"Show 'Apply on WhatsApp'",description:"WhatsApp CTA on app offers & options",enabled:true},
+    {key:"app_show_score",label:"Show credit-score card",description:"Score teaser on app home",enabled:true},
+  ],
+  calculators:[{key:"personal_loan_emi",label:"Personal Loan EMI",default_amount:500000,default_rate:10.5,default_months:36,foir:null}],
+};
+async function load(kind, fallback){
+  try{
+    if(window.B2D){
+      const m={products:()=>B2D.getProducts&&B2D.getProducts(),articles:()=>B2D.getArticles&&B2D.getArticles(),
+        promotions:()=>B2D.getPromotions&&B2D.getPromotions(),leads:()=>B2D.getLeads&&B2D.getLeads(),
+        subscribers:()=>B2D.getSubscribers&&B2D.getSubscribers(),creditchecks:()=>B2D.getCreditChecks&&B2D.getCreditChecks(),
+        settings:()=>B2D.getSettings&&B2D.getSettings(),calculators:()=>B2D.getCalcDefaults&&B2D.getCalcDefaults()}[kind];
+      if(B2D.configured && m){ const r=await m(); if(r&&r.length) return r; }
+    }
+  }catch(_){}
+  return JSON.parse(JSON.stringify(fallback));
+}
+const byPlatform = (rows,p) => rows.filter(r=>!r.platform||r.platform==="both"||r.platform===p);
+
+/* ===================== WEB ADMIN SECTIONS ===================== */
+async function renderProducts(){
+  const rows = byPlatform(await load("products",DEMO.products),"web");
+  $("view").innerHTML = header("CATALOGUE","Products",`<button class="btn btn-sm" onclick="toast('Connect backend to add')">+ Add</button>`)+
+    tableProducts(rows);
+}
+function tableProducts(rows){
+  return `<div class="panel"><table><thead><tr><th>Product</th><th>Category</th><th>Value</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(p=>`<tr><td><b>${esc(p.provider)}</b><br><span class="muted" style="font-size:12px">${esc(p.initials)} · ${esc(p.highlight||"")}</span></td>
+    <td class="muted">${esc(p.category)}</td><td>${esc(p.rate_label||"")}</td>
+    <td><span class="pill" style="background:${p.status==='Live'?'#E7F5F3':'#EEF2F6'};color:${p.status==='Live'?'#0A6450':'#5E6E7C'}">${esc(p.status||'Live')}</span></td></tr>`).join("")+
+    `</tbody></table></div>`;
+}
+async function renderArticles(){
+  const rows = byPlatform(await load("articles",DEMO.articles),"web");
+  $("view").innerHTML = header("EDITORIAL","Articles",`<button class="btn btn-sm" onclick="toast('Connect backend to add')">+ New</button>`)+
+    `<div class="panel"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th></tr></thead><tbody>`+
+    rows.map(a=>`<tr><td><b>${esc(a.title)}</b></td><td class="muted">${esc(a.category)}</td>
+    <td><span class="pill" style="background:${a.status==='Published'?'#E7F5F3':'#FFF6E0'};color:${a.status==='Published'?'#0A6450':'#B47B12'}">${esc(a.status)}</span></td>
+    <td class="muted">${esc(a.views||'0')}</td></tr>`).join("")+`</tbody></table></div>`;
+}
+async function renderPromotions(){
+  const rows = byPlatform(await load("promotions",DEMO.promotions),"web");
+  $("view").innerHTML = header("CAMPAIGNS","Promotions")+tablePromos(rows);
+}
+function tablePromos(rows){
+  return `<div class="panel"><table><thead><tr><th>Title</th><th>Category</th><th>Visible</th></tr></thead><tbody>`+
+    rows.map(p=>`<tr><td><b>${esc(p.title)}</b></td><td class="muted">${esc(p.category||'')}</td>
+    <td><span class="pill" style="background:${p.enabled?'#E7F5F3':'#EEF2F6'};color:${p.enabled?'#0A6450':'#5E6E7C'}">${p.enabled?'Visible':'Hidden'}</span></td></tr>`).join("")+
+    `</tbody></table></div>`;
+}
+async function renderLeads(){
+  const rows = await load("leads",DEMO.leads);
+  $("view").innerHTML = header(PORTAL==='app'?"APP APPLICATIONS":"CONSUMER REQUESTS",PORTAL==='app'?"App applications":"Leads")+
+    `<div class="panel"><table><thead><tr><th>Ref</th><th>Name</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(l=>`<tr><td class="mn"><b style="color:var(--navy)">${esc(l.ref||l.id)}</b></td><td><b>${esc(l.name)}</b></td>
+    <td class="muted">${esc(l.product||'')}</td><td>${esc(l.amount||'')}</td>
+    <td><span class="pill" style="background:#FFF6E0;color:#B47B12">${esc(l.status)}</span></td></tr>`).join("")+`</tbody></table></div>`;
+}
+async function renderSubscribers(){
+  const rows = await load("subscribers",DEMO.subscribers);
+  $("view").innerHTML = header("NEWSLETTER","Subscribers",`<span class="pill" style="background:#E7F5F3;color:#0A6450">${rows.length} total</span>`)+
+    `<div class="panel"><table><thead><tr><th>Email</th><th>Source</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(s=>`<tr><td><b>${esc(s.email)}</b></td><td class="muted">${esc(s.source||'footer')}</td>
+    <td><span class="pill" style="background:#E7F5F3;color:#0A6450">${esc(s.status)}</span></td></tr>`).join("")+`</tbody></table></div>`;
+}
+async function renderCreditChecks(){
+  const rows = await load("creditchecks",DEMO.creditchecks);
+  $("view").innerHTML = header("FREE CREDIT SCORE","Credit score sign-ups",`<span class="pill" style="background:#E7F5F3;color:#0A6450">${rows.length} total</span>`)+
+    `<div class="panel"><table><thead><tr><th>Name</th><th>Mobile</th><th>Email</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td class="muted">${esc(c.phone||'')}</td><td class="muted">${esc(c.email||'')}</td>
+    <td><span class="pill" style="background:#FFF6E0;color:#B47B12">${esc(c.status)}</span></td></tr>`).join("")+`</tbody></table></div>`;
+}
+async function renderCalculators(){
+  const rows = await load("calculators",DEMO.calculators);
+  $("view").innerHTML = header("CONFIGURATION","Calculator defaults")+
+    `<div class="banner">Sets the starting amount, rate, tenure and FOIR for each website calculator.</div>`+
+    `<div class="panel"><table><thead><tr><th>Calculator</th><th>Amount</th><th>Rate %</th><th>Months</th><th>FOIR</th></tr></thead><tbody>`+
+    rows.map(c=>`<tr><td><b>${esc(c.label)}</b><br><span class="muted" style="font-size:12px">${esc(c.key)}</span></td>
+    <td>${c.default_amount??'—'}</td><td>${c.default_rate??'—'}</td><td>${c.default_months??'—'}</td><td>${c.foir??'—'}</td></tr>`).join("")+
+    `</tbody></table></div>`;
+}
+async function renderSettings(){ renderToggleList("CONFIGURATION","Site settings", await load("settings",DEMO.settings)); }
+
+/* ===================== APP ADMIN SECTIONS (m.banking2day.com) ===================== */
+async function renderAppOffers(){
+  const rows = byPlatform(await load("promotions",DEMO.promotions),"app");
+  $("view").innerHTML = header("MOBILE APP","Pre-approved offers",`<button class="btn btn-sm" style="background:var(--blue)" onclick="toast('Connect backend to add')">+ Add offer</button>`)+
+    `<div class="banner">These are the swipeable cards on the app Home — "Pre-approved for you".</div>`+tablePromos(rows);
+}
+async function renderAppOptions(){
+  const rows = byPlatform(await load("products",DEMO.products),"app");
+  $("view").innerHTML = header("MOBILE APP","Loan & card options",`<button class="btn btn-sm" style="background:var(--blue)" onclick="toast('Connect backend to add')">+ Add option</button>`)+
+    `<div class="banner">Tapping a category in the app (Personal Loan, Cards…) shows these options.</div>`+tableProducts(rows);
+}
+async function renderAppFeed(){
+  const rows = byPlatform(await load("articles",DEMO.articles),"app");
+  $("view").innerHTML = header("MOBILE APP","Feed posts",`<button class="btn btn-sm" style="background:var(--blue)" onclick="toast('Connect backend to add')">+ New post</button>`)+
+    `<div class="banner">Cards shown on the app's Feed tab.</div>`+
+    `<div class="panel"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(a=>`<tr><td><b>${esc(a.title)}</b></td><td class="muted">${esc(a.category)}</td>
+    <td><span class="pill" style="background:#E7F5F3;color:#0A6450">${esc(a.status)}</span></td></tr>`).join("")+`</tbody></table></div>`;
+}
+async function renderAppSettings(){ renderToggleList("MOBILE APP","App settings", DEMO.appsettings, true); }
+
+/* shared toggle list */
+function renderToggleList(eyebrow,title,rows,app){
+  $("view").innerHTML = header(eyebrow,title)+
+    `<div class="panel" style="padding:6px 20px;max-width:780px">`+
+    rows.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line)">
+      <div><div class="mn" style="font-weight:700;font-size:15px">${esc(s.label)}</div><div class="muted" style="font-size:13px;margin-top:2px">${esc(s.description||'')}</div></div>
+      <span class="pill" style="background:${s.enabled?(app?'#2F7AE0':'#0E7C66'):'#C4D2DE'};color:#fff;padding:7px 14px" onclick="toast('Connect backend to change')">${s.enabled?'On':'Off'}</span>
+    </div>`).join("")+`</div>`;
+}
+
+/* boot */
+(function(){ /* show login first */ })();
+</script>
+</body>
+</html>
